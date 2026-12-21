@@ -2,6 +2,10 @@
 
 Modified 2026-12-21 by YOZH3G. Based on https://github.com/t0fox/r2w/tree/052d6bc556e1e4f96e9818b642a9536fbc95a888. Independent Windows identity and interface, AGPL-3.0-only.
 
+The D2K logo (favicon.svg) and its PNG and ICO conversions are from
+https://github.com/necronicle/d2k/blob/f0c91ff3c7e4d6b9d624148a6b7fc13db23116b8/internal/web/assets/favicon.svg
+Copyright (c) 2026 Necronicle, MIT (license below).
+
 Palette adapted from https://github.com/necronicle/d2k/blob/f0c91ff3c7e4d6b9d624148a6b7fc13db23116b8/internal/web/assets/panel.css
 
 MIT License
@@ -98,7 +102,7 @@ on 2026-12-12. Windows version stamping, artifact format and download site
 integration are maintained here.
 
 The native Slint panel is adapted from the R2O design, palette, symbols,
-favicon.svg, meta-marks.png, fonts and dashboard motion at
+meta-marks.png, fonts and dashboard motion at
 https://github.com/t0fox/r2o/tree/8c91218308303ba90f3b69a96021c8da7df44b93/crates/r2o-panel/assets
 (AGPL-3.0-only). No web scripts are shipped. Manrope, IBM Plex Mono and Unbounded
 are supplied as merged and renamed static variants (R2W Sans, R2W Mono, R2W Display).

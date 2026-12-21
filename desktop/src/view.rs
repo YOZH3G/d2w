@@ -485,9 +485,6 @@ impl View {
     pub fn frame(&mut self) {
         let d = self.ui.global::<D>();
         let t = self.clock.elapsed().as_secs_f32();
-        if d.get_motion() {
-            d.set_brand_step((t * 40. / 7.5) as i32 % 40);
-        }
         match d.get_page() {
             0 => {
                 let playing =

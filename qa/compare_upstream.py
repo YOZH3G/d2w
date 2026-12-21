@@ -71,7 +71,10 @@ verify_file("engine/tests/fixtures/quic_v1_initial.bin",
             "crates/r2o-core/tests/fixtures/quic_v1_initial.bin")
 verify_file("desktop/release-public.pem", "crates/r2o-manager/release-public.pem")
 assets = "crates/r2o-panel/assets/"
-verify_file("desktop/slint/assets/favicon.svg", assets + "favicon.svg")
+# D2K favicon, MIT, Necronicle, commit f0c91ff3c7e4d6b9d624148a6b7fc13db23116b8
+favicon = (root / "desktop/slint/assets/favicon.svg").read_bytes().replace(b"\r\n", b"\n")
+require(hashlib.sha1(b"blob %d\0" % len(favicon) + favicon).hexdigest() ==
+        "d2f0dafe616402fe4c75edd590538c594318f893", "Unexpected D2K favicon")
 # R2O поставляет WebP, в Slint остаётся PNG с теми же пикселями RGBA.
 # Обе суммы фиксируют сверенную пару без установки декодеров в Windows CI.
 require(hashlib.sha256(source(assets + "meta-marks.webp")).hexdigest()

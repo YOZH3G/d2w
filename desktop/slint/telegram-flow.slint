@@ -7,7 +7,7 @@ component Tile inherits Rectangle {
     in property <bool> lit;
     in property <bool> hot;
     border-radius: 7px; border-width: 1px; background: D.surface;
-    border-color: hot ? tint : lit ? tint.transparentize(0.34) : D.light ? #b6c8cf : #2e3a44;
+    border-color: hot ? tint : lit ? tint.transparentize(0.34) : D.line;
     animate border-color {duration: D.fast;}
     Rectangle {
         border-radius: parent.border-radius;
@@ -89,7 +89,7 @@ export component TelegramFlow inherits Rectangle {
         }
         Label {
             x: parent.pad; y: 34 * root.uy; height: 40 * root.uy; width: parent.width - 2 * parent.pad;
-            text: D.tg-clients[0].value; font-family: "R2W Display"; font-size: 29 * root.uy;
+            text: D.tg-clients[0].value; font-family: "Onest"; font-size: 29 * root.uy;
             font-weight: 600; color: D.acc;
         }
         Label {

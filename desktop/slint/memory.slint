@@ -121,7 +121,7 @@ component MemoryPart inherits Rectangle {
     value := MemoryValue {
         x: root.width - root.pad - self.width; y: 7px; height: 19px;
         kib: root.kib; color: root.kib > 0 ? D.ink : D.sub;
-        font-family: "R2W Mono"; font-weight: 400; font-size: root.small ? 12px : 12.8px;
+        font-family: "JetBrains Mono"; font-weight: 400; font-size: root.small ? 12px : 12.8px;
     }
     Rectangle {
         x: root.inset; width: parent.width - self.x - root.pad; y: 30px;

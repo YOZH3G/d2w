@@ -6,7 +6,7 @@ The D2K logo (favicon.svg) and its PNG and ICO conversions are from
 https://github.com/necronicle/d2k/blob/f0c91ff3c7e4d6b9d624148a6b7fc13db23116b8/internal/web/assets/favicon.svg
 Copyright (c) 2026 Necronicle, MIT (license below).
 
-Palette adapted from https://github.com/necronicle/d2k/blob/f0c91ff3c7e4d6b9d624148a6b7fc13db23116b8/internal/web/assets/panel.css
+Panel layout, typography and color scheme adapted 2026-12-21 from https://github.com/necronicle/d2k/blob/f0c91ff3c7e4d6b9d624148a6b7fc13db23116b8/internal/web/assets/panel.css
 
 MIT License
 
@@ -104,7 +104,11 @@ integration are maintained here.
 The native Slint panel is adapted from the R2O design, palette, symbols,
 meta-marks.png, fonts and dashboard motion at
 https://github.com/t0fox/r2o/tree/8c91218308303ba90f3b69a96021c8da7df44b93/crates/r2o-panel/assets
-(AGPL-3.0-only). No web scripts are shipped. Manrope, IBM Plex Mono and Unbounded
+(AGPL-3.0-only). No web scripts are shipped. D2W uses Onest (https://github.com/simpals/onest/tree/0bbf61125d93a4ba5450b28890a303c8abfbbe2f) and
+JetBrains Mono (https://github.com/JetBrains/JetBrainsMono/tree/19371302b95d218af43299bce79ddbddd0bc364d).
+Both are distributed under SIL OFL 1.1. See desktop/slint/assets/OFL-onest.txt and OFL-jbmono.txt.
+
+Original resources Manrope, IBM Plex Mono and Unbounded
 are supplied as merged and renamed static variants (R2W Sans, R2W Mono, R2W Display).
 See desktop/slint/assets/OFL-*.txt for copyright and SIL Open Font License terms
 and qa/slint_assets.py for the conversion.

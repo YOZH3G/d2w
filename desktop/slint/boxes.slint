@@ -12,11 +12,11 @@ export component CatalogMetrics inherits Rectangle {
         width: i == 3 ? root.width - self.x - 4px : root.column;
         height: parent.height - 14px;
         background: hit.has-hover ? D.raised : transparent;
-        border-radius: 9px;
+        border-radius: 3px;
         animate background {duration: D.fast;}
         if i != 0: Rectangle {width: 1px; x: 0px; height: 40px; background: D.line;}
         mark := Rectangle {
-            x: root.stacked ? 10px : 16px; height: 35px; width: 35px; border-radius: 9px;
+            x: root.stacked ? 10px : 16px; height: 35px; width: 35px; border-radius: 3px;
             background: root.tones[i].transparentize(0.9);
             Glyph {source: root.icons[i]; ink: root.tones[i]; width: 19px; height: 19px;}
         }
@@ -74,7 +74,7 @@ export component CatalogTabs inherits Rectangle {
         Rectangle {
             visible: D.filter >= 4;
             x: 4px + max(0, D.filter - 4) * root.unit; width: root.unit; height: parent.height - 8px;
-            border-radius: 8px; border-width: 1px; border-color: D.amber.transparentize(0.65);
+            border-radius: 3px; border-width: 1px; border-color: D.amber.transparentize(0.65);
             background: D.amber.transparentize(0.9);
             animate x {duration: D.motion ? 180ms : 0ms; easing: ease-out;}
         }
@@ -87,7 +87,7 @@ export component CatalogTabs inherits Rectangle {
         x: detail ? root.split + 4px + (i - 4) * root.unit : (root.split - 7px) * root.edges[i];
         width: detail ? root.unit : (root.split - 7px) * (root.edges[i + 1] - root.edges[i]);
         height: parent.height - 8px;
-        border-radius: 8px; border-width: 1px;
+        border-radius: 3px; border-width: 1px;
         background: active && !detail ? D.acc.transparentize(0.9) : !active && tap.has-hover ? D.hover : transparent;
         border-color: active && keyboard.has-focus ? self.ink : active && !detail ? D.acc.transparentize(0.61) : transparent;
         animate background, border-color {duration: D.fast;}
@@ -138,7 +138,7 @@ component ExperienceRow inherits Rectangle {
     private property <length> second: self.width * 0.57;
     private property <length> end: self.width * 0.76;
     background: tap.has-hover ? D.hover : data.opened ? D.deep : D.surface;
-    border-color: kbd.has-focus ? accent : transparent; border-width: 1px; border-radius: 8px;
+    border-color: kbd.has-focus ? accent : transparent; border-width: 1px; border-radius: 3px;
     animate background, border-color { duration: D.fast; }
     accessible-role: button;
     accessible-label: data.experience-title + " · " + data.experience-subtitle + " · " + data.note + " · " + data.value
@@ -152,7 +152,7 @@ component ExperienceRow inherits Rectangle {
         }
     }
     if !root.small: Rectangle {
-        x: 15px; width: 35px; height: 35px; border-radius: 9px; background: root.accent.transparentize(0.89);
+        x: 15px; width: 35px; height: 35px; border-radius: 3px; background: root.accent.transparentize(0.89);
         Glyph {width: 18px; height: 18px; ink: root.accent;
             source: root.history ? @image-url("assets/timer.svg") : root.bindings ? @image-url("assets/manager.svg") : @image-url("assets/boxes.svg");}
     }
@@ -187,7 +187,7 @@ component SessionCounters inherits Rectangle {
     Label {x: 12px; y: 5px; height: 21px; text: "С начала работы движка"; font-size: 13px; font-weight: 700;}
     for cell[i] in D.session-counts: Rectangle {
         x: i * (root.width + 8px) / 4; width: (root.width + 8px) / 4 - 8px; y: 34px; height: 64px;
-        background: D.surface; border-radius: 9px;
+        background: D.surface; border-radius: 3px;
         Label {x: 10px; y: 8px; width: parent.width - 14px; height: 19px; text: cell.label;
             color: D.dim; font-size: parent.width < 170px ? 11px : 12px;}
         Heading {x: 10px; y: 28px; height: 27px; width: parent.width - 14px; text: cell.value; color: D.acc;}
@@ -213,10 +213,10 @@ component BoxHeader inherits Rectangle {
     private property <length> meta-width: columns * (narrow ? 186px : 191px);
     height: max(86px, 42px + ceil(shown / columns) * 26px);
     border-radius: 4px;
-    background: hit.has-hover ? D.hover : root.opened ? (D.light ? #f5f8f9 : #161d22) : D.surface;
+    background: hit.has-hover ? D.hover : root.opened ? D.raised : D.surface;
     animate background { duration: D.fast; }
     Rectangle {
-        width: 35px; height: 35px; x: 14px; border-radius: 9px; border-width: 1px;
+        width: 35px; height: 35px; x: 14px; border-radius: 3px; border-width: 1px;
         background: D.amber.transparentize(0.91); border-color: D.amber.transparentize(0.67);
         Glyph { width: 19px; height: 19px; ink: D.amber; source: @image-url("assets/boxes.svg"); }
     }
@@ -255,7 +255,7 @@ component FamilyHeader inherits Card {
     background: tap.has-hover ? D.hover : data.opened ? D.deep : D.surface;
     border-color: data.opened ? D.acc.transparentize(0.65) : D.line;
     Rectangle {
-        width: 35px; height: 35px; x: 14px; border-radius: 9px; border-width: 1px;
+        width: 35px; height: 35px; x: 14px; border-radius: 3px; border-width: 1px;
         background: D.acc.transparentize(0.92); border-color: D.acc.transparentize(0.72);
         Glyph {width: 19px; height: 19px; source: @image-url("assets/families.svg");}
     }
@@ -309,12 +309,12 @@ component PlanTile inherits Rectangle {
     private property <length> extra: active ? body.preferred-height + 2px : 0px;
     height: head-height + extra; clip: true;
     animate extra { duration: D.motion ? 205ms : 0ms; easing: ease-out; }
-    border-radius: 9px; border-width: 1px;
+    border-radius: 3px; border-width: 1px;
     border-color: active ? D.amber.transparentize(0.57) : D.line;
     background: D.surface;
     Rectangle {
-        y: 1px; height: root.head-height - 2px; width: parent.width - 2px; border-radius: 8px;
-        background: area.has-hover ? D.hover : D.light ? #f0f5f6 : #171d21;
+        y: 1px; height: root.head-height - 2px; width: parent.width - 2px; border-radius: 3px;
+        background: area.has-hover ? D.hover : D.raised;
         animate background { duration: D.fast; }
         proto := Tag {x: 8px; width: self.preferred-width; height: 20px; y: root.narrow ? 5px : (parent.height - self.height)/2; text: root.data.protocol; }
         Label {

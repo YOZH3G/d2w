@@ -22,121 +22,97 @@ export component Tray inherits SystemTrayIcon {
 component Rail inherits Rectangle {
     in property <bool> narrow;
     private property <[image]> glyphs: [@image-url("assets/overview.svg"),@image-url("assets/probes.svg"),@image-url("assets/boxes.svg"),@image-url("assets/telegram.svg"),@image-url("assets/controller.svg"),@image-url("assets/datapath.svg"),@image-url("assets/updates.svg"),@image-url("assets/diagnostics.svg"),@image-url("assets/queue.svg"),@image-url("assets/manager.svg")];
-    private property <length> step: clamp((self.height - 269px)/10, 32px, 49px);
-    private property <length> top: self.height < 602px ? 54px : 81px;
-    private property <length> gap: self.height < 602px ? 17px : 35px;
-    pure function row-top(i: int) -> length {
-        return root.top + root.step * i + root.gap * (i < 3 ? 1 : i < 6 ? 2 : 3);
-    }
-    background: D.rail;
-    Rectangle { width: 1px; x: parent.width - 1px; background: D.line; }
-    Rectangle {
-        y: 0px; height: root.top; background: #24251f;
-        accessible-role: button;
-        accessible-label: root.narrow ? "Развернуть меню" : "Свернуть меню";
-        accessible-action-default => {D.action("compact");}
-        Image {
-            x: root.narrow ? 14px : 22px; width: 48px; height: 48px;
-            source: @image-url("assets/favicon.svg"); image-fit: contain;
+    private property <[int]> pages: root.narrow ? [0,1,2,3,4,5,6,7,8,9] : [0,1,2,2,3,4,5,6,7,8,9];
+    private property <length> step: clamp(32px, (root.height - 65px) / max(1, root.pages.length), 46px);
+    function open-page(index: int) {
+        if !root.narrow && (index == 2 || index == 3) {
+            if D.inspector != "" { D.navigate(2); }
+            D.action(index == 2 ? "tab:1" : "tab:2");
+        } else {
+            D.navigate(root.pages[index]);
         }
-        if !root.narrow: Label {x: 80px; text: "D2W"; color: #f6f3eb; font-size: 27px; letter-spacing: -1px; font-family: "R2W Display"; font-weight: 600;}
-        if !root.narrow: Glyph {x: parent.width - 38px; width: 16px; height: 16px; ink: brand.has-hover ? #ff8a5c : #c1bdaf; source: @image-url("assets/panel.svg");}
-        brand := TouchArea {mouse-cursor: pointer; clicked => {D.action("compact");}}
     }
-    for group[i] in ["МОНИТОРИНГ", "СЕРВИСЫ", "СИСТЕМА"]: Rectangle {
-        y: root.top + (3 * root.step + root.gap) * i; height: root.gap;
-        if !root.narrow: Mono { x: 25px; text: group; font-size: 11px; letter-spacing: 1.65px; }
-        if root.narrow: Rectangle {width: 40px; height: 1px; background: D.line;}
-    }
-    Rectangle {
-        x: 12px; width: parent.width - 25px; height: root.step - 3px;
-        y: root.row-top(D.page);
-        background: D.acc-wash; border-width: 1px; border-radius: 3px; border-color: D.acc-line;
-        Rectangle { x: 0px; width: 4px; height: parent.height; background: D.acc-line; }
-        animate y {duration: D.motion ? 235ms : 0ms; easing: cubic-bezier(0.2,0.7,0.3,1);}
-    }
-    for name[i] in D.titles: Rectangle {
-        private property <bool> active: i == D.page;
-        private property <string> badge: i < D.badges.length ? D.badges[i] : "";
-        x: 12px; width: parent.width - 25px; height: root.step - 3px;
-        y: root.row-top(i);
-        background: !active && hit.has-hover ? D.raised : transparent;
-        border-radius: 4px;
-        animate background {duration: D.fast;}
-        Glyph { x: root.narrow ? 15px : 14px; ink: parent.active ? D.bronze : hit.has-hover ? D.sub : D.dim; source: root.glyphs[i]; }
+    for target[i] in root.pages: Rectangle {
+        private property <bool> active: target == D.page && (root.narrow || target != 2 || (i == 2 ? D.filter == 1 : D.filter != 1));
+        private property <string> name: target != 2 || root.narrow ? D.titles[target] : i == 2 ? "Семейства" : "Коробки";
+        private property <string> badge: target == 2 && !root.narrow ? (D.summary.length >= 2 ? D.summary[i - 2].value : "") : target < D.badges.length ? D.badges[target] : "";
+        x: 0px; y: i * root.step; width: root.width; height: root.step;
+        background: active ? D.ink : hit.has-hover ? D.raised : D.bg;
+        animate background { duration: D.fast; }
+        Rectangle { y: parent.height - 1px; height: 1px; background: parent.active ? D.ink : D.line; }
+        if root.narrow: Glyph { ink: parent.active ? D.bg : D.sub; source: root.glyphs[target]; }
         if !root.narrow: Label {
-            x: 46px; text: name; width: parent.width - (parent.badge == "" ? 48px : 109px);
-            color: parent.active ? D.amber : hit.has-hover ? D.ink : D.sub; font-size: 15px; font-weight: 700;
+            x: 10px; text: parent.name; width: parent.width - (parent.badge == "" ? 20px : 63px);
+            color: parent.active ? D.bg : hit.has-hover ? D.ink : D.sub;
+            font-size: 15px; font-weight: parent.active ? 700 : 500;
+        }
+        if self.badge != "" && !root.narrow: Mono {
+            x: parent.width - 58px; width: 48px; horizontal-alignment: right;
+            text: parent.badge; color: parent.active ? D.bg : D.dim;
         }
         if self.badge != "" && root.narrow: Rectangle {
-            x: parent.width - 11px; y: 4px; width: 7px; height: 7px; border-radius: 4px;
-            background: i == 0 || (i == 3 && parent.badge == "вкл") ? D.acc : D.dim;
-        }
-        if self.badge != "" && !root.narrow: Rectangle {
-            private property <bool> live: i == 0 || (i == 3 && parent.badge == "вкл");
-            width: clamp(value.preferred-width + 12px, 18px, 56px); height: 21px;
-            x: parent.width - self.width - 9px;
-            border-radius: 4px; background: live ? D.acc-wash : D.deep;
-            border-width: 1px; border-color: live ? D.acc-line : D.line;
-            value := Mono {
-                width: parent.width - 6px; text: D.badges[i]; color: parent.live ? D.acc : D.sub;
-                horizontal-alignment: center; font-size: 11px;
-            }
+            x: parent.width - 9px; y: 5px; width: 5px; height: 5px;
+            border-radius: 3px; background: D.acc-line;
         }
         if root.narrow && hit.has-hover: Card {
-            x: parent.width + 10px; width: hint.preferred-width + 24px; height: 33px;
-            background: D.overlay; border-radius: 8px;
-            hint := Label {text: name + (D.badges.length > i && D.badges[i] != "" ? " · " + D.badges[i] : ""); font-size: 13px;}
+            x: parent.width + 6px; width: hint.preferred-width + 24px; height: 33px;
+            background: D.overlay;
+            hint := Label {text: D.titles[target];}
         }
         accessible-role: button; accessible-label: name + (badge != "" ? " " + badge : "");
-        accessible-action-default => {D.navigate(i);}
-        hit := TouchArea { mouse-cursor: pointer; clicked => {D.navigate(i);} }
+        accessible-action-default => {root.open-page(i);}
+        hit := TouchArea {mouse-cursor: pointer; clicked => {root.open-page(i);}}
     }
     Rectangle {
-        x: 14px; y: parent.height - (parent.height < 602px ? 46px : 84px);
-        width: parent.width - 28px; height: 42px; border-width: 1px; border-radius: 4px;
-        background: search-hit.has-hover ? D.raised : D.deep;
-        border-color: search-hit.has-hover ? D.line-strong : D.line;
+        x: 0px; y: root.step * root.pages.length + 16px; height: 40px; width: root.width;
+        border-width: 1px; border-radius: 20px; border-color: D.ink;
+        background: search-hit.has-hover ? D.raised : D.bg;
         accessible-role: button; accessible-label: "Поиск (Ctrl K)";
-        accessible-action-default => { D.action("palette"); }
-        Glyph {x: root.narrow ? 16px : 12px; width: 16px; height: 16px; ink: D.sub; source: @image-url("assets/search.svg");}
-        if !root.narrow: Label {x: 39px; text: "Поиск"; color: D.sub; font-weight: 700;}
-        if !root.narrow: Rectangle {
-            x: parent.width - 66px; width: 55px; height: 23px; border-width: 1px; border-radius: 5px;
-            border-color: D.line; background: D.surface;
-            Mono {text: "Ctrl K"; font-size: 11px;}
-        }
-        search-hit := TouchArea {mouse-cursor: pointer; clicked => { D.action("palette"); }}
+        accessible-action-default => {D.action("palette");}
+        Glyph {x: root.narrow ? (parent.width - self.width)/2 : 14px; width: 16px; height: 16px; ink: D.ink; source: @image-url("assets/search.svg");}
+        if !root.narrow: Label {x: 40px; text: "Поиск";}
+        if !root.narrow: Mono {x: parent.width - 60px; text: "Ctrl K";}
+        search-hit := TouchArea {mouse-cursor: pointer; clicked => {D.action("palette");}}
     }
-    if root.height >= 602px: Mono { y: parent.height - 32px; text: root.narrow ? "D2W" : D.version; }
 }
+
 component Top inherits Rectangle {
-    height: root.width < 720px ? 62px : 76px;
-    private property <color> status-color: D.failed ? D.bad : D.enabled ? D.ok : D.amber;
-    Rectangle {y: parent.height - 1px; height: 2px; background: D.ink;}
-    HorizontalLayout {
-        padding-left: 2px; padding-right: 2px; spacing: 13px; height: 38px; width: root.width; y: (root.height - self.height)/2;
-        Heading { text: D.titles[D.page]; horizontal-stretch: 1; horizontal-alignment: left; font-size: parent.width < 720px ? 18px : 23px; }
-        Rectangle {width: 15px; Rectangle {width: 15px; height: 15px; border-radius: 8px; background: root.status-color.transparentize(0.89);
-            Rectangle {width: 7px; height: 7px; border-radius: 4px; background: root.status-color;} } }
-        Label {text: D.status; font-weight: 700; color: D.enabled || D.failed ? root.status-color : D.sub; font-size: 13px; max-width: root.width < 720px ? 155px : 235px; horizontal-stretch: 0;}
-        Btn {width: 124px; text: D.toggle; selected: D.enabled; primary: !D.enabled && !D.busy; enabled: !D.busy; clicked => {D.action("toggle");}}
-        Card {
-            width: 68px; height: 38px; border-radius: 4px; background: D.light ? D.bg-deep : D.deep;
-            border-color: theme-hit.has-hover ? D.line-strong : D.line;
-            accessible-role: button; accessible-label: D.light ? "Тёмная тема" : "Светлая тема";
-            accessible-action-default => {D.action("light");}
-            Rectangle {
-                x: D.light ? 34px : 4px; width: 30px; height: 30px; border-radius: 8px;
-                background: D.light ? D.surface : D.hover;
-                animate x {duration: D.fast; easing: cubic-bezier(0.2,0.7,0.3,1);}
-            }
-            for icon[i] in [@image-url("assets/moon.svg"), @image-url("assets/sun.svg")]: Glyph {
-                width: 17px; height: 17px; x: 10px + 30px * i; source: icon;
-                ink: D.light == (i == 1) ? (D.light ? D.amber : D.acc) : D.dim;
-            }
-            theme-hit := TouchArea {mouse-cursor: pointer; clicked => { D.action("light"); }}
-        }
+    in property <length> gutter;
+    height: 72px; background: #24251f;
+    Rectangle {y: parent.height - 1px; height: 1px; background: #656457;}
+    Rectangle {
+        x: root.gutter; width: root.width < 900px ? 120px : 245px; height: 44px;
+        accessible-role: button; accessible-label: "Свернуть или развернуть меню";
+        accessible-action-default => {D.action("compact");}
+        Image { x: 0px; width: 34px; height: 34px; source: @image-url("assets/mast.svg"); image-fit: contain; }
+        Heading {x: 46px; text: "D2W"; color: brand.has-hover ? #ff8a5c : #f6f3eb; font-size: 26px; letter-spacing: -0.9px;}
+        if root.width >= 900px: Rectangle { x: 119px; height: 18px; width: 1px; background: #656457; }
+        if root.width >= 900px: Mono { x: 132px; text: D.portable ? "Windows · EXE" : "Windows · x64"; color: #c1bdaf; }
+        brand := TouchArea {mouse-cursor: pointer; clicked => {D.action("compact");}}
+    }
+    Rectangle {
+        x: root.gutter + (root.width < 900px ? 130px : 260px);
+        width: theme.x - self.x - 12px; height: 44px;
+        Rectangle { x: 0px; width: 10px; height: 10px; border-radius: 5px;
+            background: D.failed ? #ff967b : !D.enabled ? #c1bdaf : D.badges.length > 0 && D.badges[0] != "" ? #ff6a33 : #8fdcb2; }
+        Label {x: 20px; width: parent.width - 20px; text: D.status; color: #f6f3eb; font-size: 15px;}
+    }
+    theme := Rectangle {
+        x: power.x - 54px; width: 44px; height: 44px; border-radius: 22px;
+        border-width: 1px; border-color: #656457; background: theme-hit.has-hover ? #656457 : transparent;
+        accessible-role: button; accessible-label: D.light ? "Тёмная тема" : "Светлая тема";
+        accessible-action-default => {D.action("light");}
+        Glyph {source: D.light ? @image-url("assets/moon.svg") : @image-url("assets/sun.svg"); ink: #f6f3eb; }
+        theme-hit := TouchArea {mouse-cursor: pointer; clicked => {D.action("light");}}
+    }
+    power := Rectangle {
+        x: parent.width - root.gutter - self.width; width: 136px; height: 44px;
+        border-radius: 22px; border-width: 1px; border-color: D.enabled ? #ff967b : #656457;
+        background: toggle-hit.has-hover ? #656457 : transparent;
+        accessible-role: button; accessible-label: D.toggle;
+        accessible-action-default => {if !D.busy {D.action("toggle");}}
+        Label {text: D.toggle; color: D.busy ? #c1bdaf : D.enabled ? #ff967b : #f6f3eb; font-weight: 700;}
+        toggle-hit := TouchArea {enabled: !D.busy; mouse-cursor: pointer; clicked => {D.action("toggle");}}
     }
 }
 component Popup inherits Rectangle {
@@ -186,24 +162,29 @@ export component Panel inherits Window {
     title: D.portable ? "D2W Portable" : "D2W Desktop";
     icon: @image-url("../icons/icon.png"); background: D.bg;
     preferred-width: 1180px; preferred-height: 780px; min-width: 720px; min-height: 520px;
-    private property <bool> narrow: D.compact || self.width < 1000px;
-    private property <length> gutter: self.width < 1090px ? 14px : 31px;
+    private property <bool> narrow: D.compact || self.width < 1060px;
+    private property <length> gutter: self.width < 1060px ? 16px : max((self.width - 1440px)/2 + 40px, min(40px, self.width * 0.03));
+    private property <length> content-start: root.gutter + rail.width + (root.narrow ? 18px : min(72px, root.width * 0.045));
+    private property <length> inset: root.height < 680px ? 12px : 32px;
+    private property <length> title-h: D.page == 0 || root.height < 680px ? 0px : 52px;
     private property <int> active: D.page;
     private property <bool> entering;
     changed active => {if D.motion {root.entering = true; transition-delay.start();}}
     transition-delay := Timer {interval: 12ms; running: false; triggered => {root.entering = false; self.stop();}}
-    bar := Top {
-        x: rail.width + (root.width - rail.width - self.width)/2; y: 0px;
-        width: min(1440px, root.width - rail.width - 2 * root.gutter);
+    bar := Top { x: 0px; y: 0px; width: root.width; gutter: root.gutter; }
+    if root.title-h > 0px: Heading {
+        x: root.content-start; y: bar.height + root.inset - 5px; width: root.width - root.content-start - root.gutter;
+        height: 45px; text: D.page == 2 && D.filter == 1 ? "Семейства" : D.page == 2 && D.filter == 2 ? "Коробки" : D.titles[D.page]; font-size: 34px; letter-spacing: -1px;
     }
     Rectangle {
-        x: bar.x; y: bar.height + 24px + (root.entering ? 6px : 0px);
-        width: bar.width; height: root.height - bar.height - 24px; clip: true;
+        x: root.content-start; y: bar.height + root.inset + root.title-h + (root.entering ? 6px : 0px);
+        width: root.width - root.content-start - root.gutter; height: root.height - bar.height - root.inset - root.title-h; clip: true;
         animate y {duration: D.motion && !root.entering ? 190ms : 0ms; easing: ease-out;}
         if D.page == 0: Overview {viewport: root.width;}
         if D.page != 0: Pages {}
     }
-    rail := Rail { x: 0px; width: root.narrow ? 76px : 228px; narrow: root.narrow;
+    rail := Rail { x: root.gutter; y: bar.height + root.inset;
+        height: root.height - self.y; width: root.narrow ? 48px : 220px; narrow: root.narrow;
         animate width { duration: D.fast; easing: ease-out; } }
     if D.toast != "": Card {
         width: min(parent.width - 40px, message.preferred-width + 54px); height: 58px; y: parent.height - 76px;

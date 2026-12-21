@@ -12,14 +12,14 @@ pub use live::LiveState;
 pub(crate) mod telegram;
 pub use boxes::{boxes, filter_targets, inspector, toggle_covered};
 pub const TITLES: [&str; 10] = [
-    "Обзор",
+    "Сейчас",
     "Живые поиски",
-    "Обходы",
+    "Семейства и коробки",
     "Telegram",
     "Discord Voice",
     "Meta Protector",
     "Обновления",
-    "Система",
+    "Диагностика",
     "Журнал",
     "Настройки",
 ];
@@ -397,8 +397,25 @@ pub fn top(d: &D, s: &Snapshot, ready: bool, busy: bool) {
     let title = SharedString::from(format!("{headline} {emphasis}"));
     d.set_title(title.clone());
     d.set_status(title);
-    d.set_headline(headline.into());
-    d.set_emphasis(emphasis.into());
+    if ready && s.running && s.enabled && !s.network.is_empty() {
+        let n = s.stats.active;
+        if n == 0 {
+            d.set_headline("Поисков".into());
+            d.set_emphasis("нет".into());
+        } else {
+            let noun = match (n % 100, n % 10) {
+                (11..=14, _) => "поисков",
+                (_, 1) => "поиск",
+                (_, 2..=4) => "поиска",
+                _ => "поисков",
+            };
+            d.set_headline(if n == 1 { "Идёт" } else { "Идут" }.into());
+            d.set_emphasis(format!("{n} {noun}").into());
+        }
+    } else {
+        d.set_headline(headline.into());
+        d.set_emphasis(emphasis.into());
+    }
     d.set_failed(!ready || s.running && s.desired && !s.enabled);
     // Быстрый ответ IPC не содержит сам каталог. Используем доступные
     // данные последнего снимка, не запрашивая таблицу при каждом опросе.
@@ -429,7 +446,11 @@ pub fn top(d: &D, s: &Snapshot, ready: bool, busy: bool) {
         if !s.error.is_empty() {
             s.error.as_str()
         } else if s.enabled {
-            "Discovery наблюдает за соединениями клиентов."
+            if s.stats.active > 0 {
+                "D2W подбирает параметры для текущих соединений. Результаты появятся ниже."
+            } else {
+                "D2W наблюдает за соединениями. Подбор начнётся, если измерения подтвердят блокировку."
+            }
         } else if PORTABLE {
             "Включите обработку для запуска движка."
         } else {

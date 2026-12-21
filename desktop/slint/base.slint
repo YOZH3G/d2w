@@ -1,10 +1,10 @@
 // D2W · Palette adapted from D2K (MIT), Copyright 2026 Necronicle. See THIRD_PARTY_NOTICES.md.
-import "assets/manrope-500.ttf";
-import "assets/manrope-700.ttf";
-import "assets/manrope-800.ttf";
-import "assets/unbounded-600.ttf";
-import "assets/plexmono-400.ttf";
-import "assets/plexmono-semibold-600.ttf";
+import "assets/Onest-ExtraBold.ttf";
+import "assets/Onest-Regular.ttf";
+import "assets/Onest-Bold.ttf";
+import "assets/Onest-Medium.ttf";
+import "assets/JetBrainsMono-Regular.ttf";
+import "assets/JetBrainsMono-SemiBold.ttf";
 
 export struct BoxInfo {
     id: string, title: string, code: string, signal: string, behavior: string,
@@ -237,11 +237,11 @@ export global D {
     callback apply();
     out property <color> bg: light ? #f6f3eb : #171914;
     out property <color> bg-deep: light ? #eae5d8 : #22251e;
-    out property <color> surface: light ? #fffdf6 : #1d201a;
+    out property <color> surface: light ? #f6f3eb : #171914;
     out property <color> raised: light ? #eae5d8 : #26241f;
     out property <color> deep: light ? #f6f3eb : #171914;
     out property <color> overlay: light ? #fffdf6 : #22251e;
-    out property <color> rail: light ? #eae5d8 : #1d201a;
+    out property <color> rail: light ? #f6f3eb : #171914;
     out property <color> line: light ? #cdc6b5 : #414437;
     out property <color> line-strong: light ? #17160f : #eeeae0;
     out property <color> hover: light ? #ddd7c8 : #31342b;
@@ -269,17 +269,17 @@ export global D {
 }
 
 export component Label inherits Text {
-    font-family: "R2W Sans"; font-weight: 500; font-size: 14px;
+    font-family: "Onest"; font-weight: 500; font-size: 14px;
     color: D.ink; overflow: elide; vertical-alignment: center;
 }
-export component Heading inherits Label { font-weight: 800; font-size: 17px; }
-export component Mono inherits Label { font-family: "R2W Mono"; font-weight: 400; font-size: 12px; color: D.dim; }
+export component Heading inherits Label { font-weight: 800; font-size: 18px; letter-spacing: -0.35px; }
+export component Mono inherits Label { font-family: "JetBrains Mono"; font-weight: 400; font-size: 12px; color: D.dim; }
 export component Glyph inherits Image {
     in property <color> ink: D.acc;
     width: 20px; height: 20px; colorize: ink; image-fit: contain;
 }
 export component Card inherits Rectangle {
-    border-width: 1px; border-radius: 4px; border-color: D.line; background: D.surface;
+    border-width: 1px; border-radius: 0px; border-color: D.line; background: D.surface;
     animate background, border-color { duration: D.fast; }
 }
 export component Btn inherits Rectangle {
@@ -299,12 +299,10 @@ export component Btn inherits Rectangle {
     preferred-width: max(34px, t.preferred-width + 24px + (has-icon && text != "" ? 23px : 0px));
     preferred-height: 36px;
     opacity: enabled ? 1 : 0.45;
-    background: primary ? (touch.has-hover ? D.amber : D.bronze) :
-        danger ? D.bad.transparentize(touch.has-hover ? 0.82 : 0.91) :
-        selected ? D.acc-wash : touch.has-hover ? D.hover : flat ? transparent : D.raised;
-    border-radius: 3px; border-width: 1px;
-    border-color: primary ? transparent : danger ? D.bad.transparentize(touch.has-hover ? 0.50 : 0.68) :
-        selected ? D.acc-line : touch.has-hover ? D.line-strong : flat ? transparent : D.line;
+    background: primary || selected ? (touch.has-hover ? D.sub : D.ink) :
+        touch.has-hover ? D.raised : transparent;
+    border-radius: self.height / 2; border-width: 1px;
+    border-color: danger ? D.bad : flat && !selected && !primary ? transparent : D.ink;
     animate background, border-color { duration: D.fast; easing: ease-out; }
     if root.has-icon: Glyph {
         source: root.glyph; width: 17px; height: 17px;
@@ -316,7 +314,7 @@ export component Btn inherits Rectangle {
         y: touch.pressed ? 1px : 0px;
         width: parent.width - self.x; height: parent.height;
         horizontal-alignment: center; text: root.text; font-size: root.size; font-weight: 700;
-        color: root.primary ? D.on-bronze : root.danger ? D.bad : root.selected ? D.acc : D.ink;
+        color: root.primary || root.selected ? D.bg : root.danger ? D.bad : D.ink;
     }
     touch := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
 }
@@ -349,13 +347,13 @@ export component Field inherits Rectangle {
     callback edited;
     callback submit;
     forward-focus: edit;
-    background: D.deep; border-color: invalid ? D.bad : edit.has-focus ? D.focus : D.line; border-width: 1px; border-radius: 8px;
+    background: D.deep; border-color: invalid ? D.bad : edit.has-focus ? D.focus : D.ink; border-width: 1px; border-radius: search-icon ? self.height / 2 : 4px;
     preferred-height: 38px; min-width: 94px; horizontal-stretch: 1;
     if root.search-icon: Glyph { source: @image-url("assets/search.svg"); x: 11px; width: 16px; height: 16px; ink: D.dim; }
     if root.value == "": Label { x: root.search-icon ? 36px : 12px; width: parent.width - 44px; text: root.hint; color: D.dim; font-size: 13px; }
     edit := TextInput {
         read-only: !root.editable;
-        x: root.search-icon ? 36px : 12px; width: parent.width - self.x - 8px - root.inset; height: 100%; color: D.ink; font-family: "R2W Sans";
+        x: root.search-icon ? 36px : 12px; width: parent.width - self.x - 8px - root.inset; height: 100%; color: D.ink; font-family: "Onest";
         font-size: 14px; single-line: true; vertical-alignment: center; selection-background-color: D.acc;
         selection-foreground-color: D.bg;
         edited => {root.edited();} accepted => {root.submit();}
@@ -375,8 +373,7 @@ export component Line inherits Rectangle {
     height: data.header ? 50px : data.note != "" && !compact ? 67px : 44px;
     background: area.has-hover && data.id != "" ? D.hover : data.header ? D.deep : D.surface;
     animate background { duration: D.fast; }
-    border-radius: 8px;
-    Rectangle { height: 1px; y: parent.height - 1px; x: 12px; width: parent.width - 24px; background: D.line; }
+    Rectangle { height: 1px; y: parent.height - 1px; x: 0px; width: parent.width; background: root.data.header ? D.ink : D.line; }
     if root.data.depth > 0: Rectangle { x: root.indent - 9px; y: 0px; width: 1px; height: 100%; background: D.line; }
     Label {
         x: root.indent;

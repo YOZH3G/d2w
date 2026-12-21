@@ -1275,6 +1275,8 @@ impl View {
                     include_str!("../../THIRD_PARTY_NOTICES.md"),
                     include_str!("../../LICENSE"),
                     include_str!("../../docs/slint-GPL-3.0-only.txt"),
+                    include_str!("../slint/assets/OFL-onest.txt"),
+                    include_str!("../slint/assets/OFL-jbmono.txt"),
                     include_str!("../slint/assets/OFL-manrope.txt"),
                     include_str!("../slint/assets/OFL-plexmono.txt"),
                     include_str!("../slint/assets/OFL-unbounded.txt"),

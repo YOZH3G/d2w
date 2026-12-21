@@ -24,15 +24,13 @@ export component Strip inherits Rectangle {
     in property <[Metric]> data;
     in property <bool> compact;
     in property <bool> badges;
-    private property <[image]> glyphs: [@image-url("assets/search.svg"), @image-url("assets/timer.svg"), @image-url("assets/queue.svg"), @image-url("assets/verified.svg"), @image-url("assets/probes.svg"), @image-url("assets/reject.svg")];
-    private property <[color]> inks: [D.acc, D.amber, D.sky, D.acc, D.acc, D.warn];
-    private property <bool> stacked: !compact && viewport <= 980px;
+    private property <bool> stacked: !compact && self.width < 780px;
     private property <int> columns: stacked ? 3 : max(1, data.length);
-    height: compact ? 76px : stacked ? 176px : 108px;
+    height: compact ? 76px : stacked ? 136px : 78px;
     for cell[i] in root.data: Rectangle {
         width: root.width / root.columns;
         x: mod(i, root.columns) * self.width;
-        height: root.stacked ? 88px : root.height;
+        height: root.stacked ? 68px : root.height;
         y: floor(i / root.columns) * self.height;
         private property <length> pad: root.compact ? min(22px, self.width * 0.13)
             : root.viewport <= 760px ? 15px : root.stacked ? 20px : root.viewport <= 1100px ? 12px : clamp(12px, root.viewport * 0.0175, 28px);
@@ -43,27 +41,18 @@ export component Strip inherits Rectangle {
             animate background { duration: D.fast; }
             border-radius: root.compact ? 12px : 0px;
         }
-        if !root.compact: Spotlight {spot-x: hit.mouse-x; spot-y: hit.mouse-y; lit: hit.has-hover;}
-        if !root.compact && (i == 0 || i == 2) && cell.id != "": Path {
-            x: parent.width - 21px; y: 16px; height: 4px; width: 8px;
-            commands: "M0 0L4 4L8 0"; stroke-width: 1.5px; stroke: hit.has-hover ? D.acc : D.dim;
-        }
-        if !root.compact: Glyph {
-            x: parent.pad; y: parent.height / 2 - 25px; width: 21px; height: 21px;
-            ink: root.inks[i]; source: root.glyphs[i];
-        }
         Label {
             x: parent.pad; y: root.compact ? 6px : parent.height / 2 + 2px; height: 31px;
-            width: parent.width - self.x - 3px; text: parent.width < 120px && cell.label == "План не подошёл" ? "Отказы" : parent.width < 120px && cell.label == "Подтверждения" ? "Подтвержд." : cell.label;
+            width: parent.width - self.x - 3px; text: parent.width < 155px && cell.label == "План не подошёл" ? "Отказы" : parent.width < 155px && cell.label == "Подтверждения" ? "Подтвержд." : cell.label;
             color: D.sub; font-size: root.compact ? (parent.width < 121px ? 11px : 13px) : root.viewport <= 1100px ? 12.8px : 13.68px; font-weight: root.compact ? 700 : 550;
         }
         Heading {
-            x: parent.pad + (root.compact ? 0px : 30px);
+            x: parent.pad;
             width: parent.width - self.x - 5px;
             y: root.compact ? 33px : parent.height / 2 - 32px; height: 35px;
             font-size: root.compact ? (parent.width < 170px ? 17px : 23px) : clamp(23.68px, root.viewport * 0.02, 29.92px);
             font-weight: root.compact ? 800 : 750;
-            text: cell.value; color: root.compact ? D.tone(cell.tone) : D.ink;
+            text: cell.value; color: root.compact ? D.tone(cell.tone) : i == 0 && cell.value != "0" ? D.acc : D.ink;
         }
         accessible-role: button; accessible-label: cell.label + " " + cell.value;
         accessible-action-default => { if cell.id != "" { D.action(cell.id); } }
@@ -71,20 +60,19 @@ export component Strip inherits Rectangle {
     }
 }
 
-component Hero inherits Card {
+component Hero inherits Rectangle {
     in property <length> viewport;
     height: root.head + metrics.height + 3px;
-    out property <length> head: clamp(184px, viewport * 0.15, 224px);
-    private property <bool> narrow: viewport <= 760px;
-    private property <length> pad: narrow ? 20px : clamp(22px, viewport * 0.0245, 40px);
-    private property <length> size: narrow ? 29.6px : clamp(31.04px, viewport * 0.0305, 46.4px);
-    private property <length> top: (root.head - 45px - root.size * 1.16 - subtitle.height)/2;
+    out property <length> head: subtitle.y + subtitle.height + 24px;
+    private property <bool> narrow: self.width < 700px;
+    private property <length> size: clamp(42px, self.width * 0.076, 88px);
+    private property <bool> split: prefix.preferred-width + accent.preferred-width + root.size * 0.23 > root.width - 50px;
     private property <bool> effects: D.motion && D.hero-visible;
     changed effects => {if !self.effects {D.wave-fade(true);}}
     private property <bool> playing: effects && D.enabled && !D.failed && !D.wave-paused;
     changed playing => {D.moving();}
     clip: true;
-    border-color: D.wave-hover ? D.acc.mix(D.line, 24%) : D.line;
+
     Rectangle {
         x: 1px; y: 1px; height: root.head; width: parent.width - 2px; clip: true;
         Spotlight {spot-x: hit.mouse-x; spot-y: hit.mouse-y; lit: D.wave-hover;}
@@ -100,11 +88,11 @@ component Hero inherits Card {
             triggered => {D.wave-fade(false);}
         }
         Image {
-            width: parent.width * (root.narrow ? 0.68 : 0.62);
+            width: parent.width * 0.36;
             height: parent.height;
             x: parent.width * 1.02 - self.width; y: 0px;
             source: D.wave-raster(self.width / 1px, self.height / 1px, 1px / 1phx, D.swell, D.drift, D.light);
-            image-fit: fill; opacity: !D.enabled || D.failed ? 0.24 : D.light ? 0.84 : 1;
+            image-fit: fill; opacity: !D.enabled || D.failed ? 0 : 0.12;
         }
         hit := TouchArea {
             enabled: root.effects;
@@ -114,8 +102,6 @@ component Hero inherits Card {
             changed has-hover => {D.wave-pointer(self.mouse-x / 1px, self.mouse-y / 1px, self.has-hover);}
         }
     }
-    Glyph { x: root.pad + 1px; y: root.top; width: 23px; height: 23px; source: @image-url("assets/diagnostics.svg"); }
-    Mono { x: root.pad + 33px; y: root.top; height: 23px; text: "DISCOVERY"; font-size: 12.8px; letter-spacing: 1.54px; color: D.acc; font-weight: 600; }
     if D.motion: Rectangle {
         x: parent.width - self.width - self.y; y: root.narrow ? 9px : 15px;
         width: root.narrow ? 48px : 32px; height: self.width; border-radius: self.width / 2;
@@ -131,22 +117,24 @@ component Hero inherits Card {
         pause := TouchArea {mouse-cursor: pointer; clicked => {D.action("wave");}}
     }
     prefix := Heading {
-        x: root.pad + 1px; y: root.top + 34px; height: root.size * 1.16;
-        text: D.headline; font-weight: 750; font-size: root.size;
+        x: 0px; y: 0px; height: root.size * 1.18;
+        text: D.headline; font-weight: 800; font-size: root.size; letter-spacing: -0.035 * root.size;
     }
-    Heading {
-        x: prefix.x + prefix.width + root.size * 0.23; y: prefix.y; height: prefix.height;
-        width: root.width - self.x - 42px; text: D.emphasis; font-size: root.size; font-weight: 750;
-        color: D.failed ? D.bad : D.enabled ? D.acc : D.sub;
+    accent := Heading {
+        x: root.split ? 0px : prefix.x + prefix.width + root.size * 0.23;
+        y: root.split ? root.size : 0px; height: prefix.height;
+        text: D.emphasis; font-size: root.size; font-weight: 800; letter-spacing: -0.035 * root.size;
+        color: D.failed ? D.bad : D.acc-line;
     }
     subtitle := Label {
-        x: root.pad + 1px; y: prefix.y + prefix.height + 11px;
-        height: self.preferred-height > 26px ? 49px : 24.55px;
-        width: min(root.viewport <= 980px ? 390px : 620px, (parent.width - root.pad * 2) * (root.viewport <= 980px ? 0.68 : 0.66));
-        color: D.sub; text: D.subtitle; font-size: 15.84px; wrap: word-wrap;
+        x: 0px; y: accent.y + accent.height + 12px;
+        height: max(28px, self.preferred-height);
+        width: min(680px, root.width - 18px); font-weight: 400;
+        color: D.sub; text: D.subtitle; font-size: root.narrow ? 17px : 19px; wrap: word-wrap;
     }
-    Rectangle { y: root.head + 1px; height: 1px; background: D.line; }
-    metrics := Strip { x: 1px; y: root.head + 2px; width: parent.width - 2px; data: D.counts; viewport: root.viewport; background: D.deep; }
+    Rectangle { y: root.head; height: 2px; background: D.ink; }
+    metrics := Strip { x: 0px; y: root.head + 2px; width: parent.width; data: D.counts; viewport: root.viewport; }
+    Rectangle { y: parent.height - 1px; height: 1px; background: D.line; }
 }
 
 export component Plot inherits Rectangle {
@@ -334,8 +322,7 @@ component SectionLink inherits Rectangle {
     in property <string> title;
     in property <int> page;
     x: 16px; y: 16px; height: 36px;
-    Glyph { x: 8px; source: root.icon; ink: D.focus; }
-    Heading {x: 40px; text: root.title; color: link.has-hover ? D.acc : D.ink;}
+    Heading {x: 0px; font-size: 23px; letter-spacing: -0.6px; text: root.title; color: link.has-hover ? D.acc : D.ink;}
     Glyph { x: parent.width - 26px; source: @image-url("assets/arrow.svg"); ink: link.has-hover ? D.acc : D.dim; }
     accessible-role: button; accessible-label: title;
     accessible-action-default => {D.navigate(root.page);}
@@ -355,25 +342,15 @@ export component Overview inherits ScrollView {
     VerticalLayout {
         width: root.visible-width; padding: 2px; spacing: 18px;
         hero := Hero {viewport: root.viewport;}
-        resources := Rectangle {
-            private property <bool> stacked: root.visible-width < 830px;
-            height: self.stacked ? cpu.height + ram.height + 18px : max(cpu.height, ram.height);
-            cpu := CpuCard {
-                x: 0px; y: 0px;
-                width: resources.stacked ? resources.width : (resources.width - 18px)/2;
-            }
-            ram := RamCard {
-                x: resources.stacked ? 0px : cpu.width + 18px; y: resources.stacked ? cpu.height + 18px : 0px;
-                width: cpu.width;
-            }
-        }
         // Обе карточки сохраняют место при смене числа и длины строк.
         // Ширина зависит только от окна, прокрутка не меняет размеры заголовков.
         pair := Rectangle {
             private property <bool> stacked: root.visible-width < 740px;
-            height: self.stacked ? 586px : 352px;
+            height: searches.height + (self.stacked ? 234px : 0px);
             searches := Card {
-                x: 0px; y: 0px; height: 352px;
+                x: 0px; y: 0px; height: max(216px, 68px + D.latest.length * 71px);
+                border-width: 0px;
+                Rectangle { y: 0px; height: 2px; background: D.ink; }
                 width: pair.stacked ? pair.width : round((pair.width - 18px) * 0.56 / 1px) * 1px;
                 clip: true;
                 SectionLink {
@@ -387,12 +364,14 @@ export component Overview inherits ScrollView {
             }
             Card {
                 x: pair.stacked ? 0px : searches.width + 18px;
-                y: pair.stacked ? 370px : 0px;
-                width: pair.width - self.x; height: pair.stacked ? 216px : 352px;
+                y: pair.stacked ? searches.height + 18px : 0px;
+                border-width: 0px;
+                Rectangle { y: 0px; height: 2px; background: D.ink; }
+                width: pair.width - self.x; height: pair.stacked ? 216px : searches.height;
                 clip: true;
                 SectionLink {
                     width: parent.width - 32px;
-                    icon: @image-url("assets/boxes.svg"); title: "Каталог обходов"; page: 2;
+                    icon: @image-url("assets/boxes.svg"); title: "Семейства и коробки"; page: 2;
                 }
                 for cell[i] in D.summary: Rectangle {
                     x: 20px + mod(i, 2) * (self.width + 8px); y: 64px + floor(i/2) * (self.height + 8px);
@@ -411,6 +390,18 @@ export component Overview inherits ScrollView {
                     accessible-action-default => { D.action(cell.id); }
                     cell-link := TouchArea { mouse-cursor: pointer; clicked => { D.action(cell.id); } }
                 }
+            }
+        }
+        resources := Rectangle {
+            private property <bool> stacked: root.visible-width < 830px;
+            height: self.stacked ? cpu.height + ram.height + 18px : max(cpu.height, ram.height);
+            cpu := CpuCard {
+                x: 0px; y: 0px;
+                width: resources.stacked ? resources.width : (resources.width - 18px)/2;
+            }
+            ram := RamCard {
+                x: resources.stacked ? 0px : cpu.width + 18px; y: resources.stacked ? cpu.height + 18px : 0px;
+                width: cpu.width;
             }
         }
         Card {
@@ -434,6 +425,6 @@ export component Overview inherits ScrollView {
                 show := TouchArea { mouse-cursor: pointer; clicked => {D.action(service.id);} }
             }
         }
-        Mono { text: "D2W    /    Windows 11 x64    ·    AGPL-3.0-only"; height: 48px; }
+        Mono { text: D.version + "    /    Windows 11 x64    ·    AGPL-3.0-only"; height: 48px; }
     }
 }

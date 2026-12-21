@@ -75,6 +75,9 @@ assets = "crates/r2o-panel/assets/"
 favicon = (root / "desktop/slint/assets/favicon.svg").read_bytes().replace(b"\r\n", b"\n")
 require(hashlib.sha1(b"blob %d\0" % len(favicon) + favicon).hexdigest() ==
         "d2f0dafe616402fe4c75edd590538c594318f893", "Unexpected D2K favicon")
+mast = (root / "desktop/slint/assets/mast.svg").read_bytes().replace(b"\r\n", b"\n")
+require(mast == favicon.replace(b"#17160f", b"#f6f3eb").replace(b"#f1eee6", b"#24251f"),
+        "Unexpected D2K masthead mark")
 # R2O поставляет WebP, в Slint остаётся PNG с теми же пикселями RGBA.
 # Обе суммы фиксируют сверенную пару без установки декодеров в Windows CI.
 require(hashlib.sha256(source(assets + "meta-marks.webp")).hexdigest()
@@ -86,7 +89,7 @@ for font in ("manrope", "plexmono", "unbounded"):
     verify_file("desktop/slint/assets/" + name, assets + "fonts/" + name)
 html = source(assets + "index.html").decode()
 for svg in (root / "desktop/slint/assets").glob("*.svg"):
-    if svg.stem == "favicon":
+    if svg.stem in {"favicon", "mast"}:
         continue
     body = svg.read_text(encoding="utf-8").split(">", 1)[1].split("</svg>")[0]
     require(f'<symbol id="i-{svg.stem}" viewBox="0 0 24 24">{body}</symbol>' in html, f"Icon differs: {svg.name}")

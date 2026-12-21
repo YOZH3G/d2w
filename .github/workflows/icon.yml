@@ -1,0 +1,20 @@
+name: Convert the original D2K SVG to Windows icon resources
+on:
+  push:
+    branches: [assets/d2k-icon]
+permissions:
+  contents: read
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y librsvg2-bin
+          for n in 16 20 24 32 40 48 64 96 128 256; do
+            rsvg-convert -w $n -h $n desktop/slint/assets/favicon.svg -o "$n.png"
+            echo "PNG-$n-$(base64 -w0 "$n.png")"
+          done

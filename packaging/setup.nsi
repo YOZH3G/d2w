@@ -22,7 +22,7 @@ ManifestDPIAware true
 SetCompressor /SOLID lzma
 ShowInstDetails show
 ShowUninstDetails show
-!define VERSION "0.1.0"
+!define VERSION "0.1.1"
 BrandingText "D2W Desktop ${VERSION}"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Установка D2W Desktop"

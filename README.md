@@ -18,8 +18,8 @@ cargo test --locked --release --target x86_64-pc-windows-msvc -p d2w-engine -p d
 - Переносная версия — `build/portable/D2W.exe`. Сохраняйте папку `D2W.data` рядом с приложением.
 - Установщик — `dist/D2W-Desktop-x64.exe`.
 
-Для работы драйвера нужны права администратора. Перед запуском остановите обработку трафика в R2W. Настройки R2W автоматически не переносятся. Подписанный канал D2W пока не настроен. Проверяйте [выпуски](https://github.com/YOZH3G/d2w/releases) вручную.
+Для работы драйвера нужны права администратора. Перед запуском остановите другие программы, которые обрабатывают тот же трафик через WinDivert. Подписанный канал D2W пока не настроен. Проверяйте [выпуски](https://github.com/YOZH3G/d2w/releases) вручную.
 
-## Происхождение
+## Лицензия
 
-За основу взят [R2W Desktop](https://github.com/t0fox/r2w/tree/052d6bc556e1e4f96e9818b642a9536fbc95a888) © 2026 t0fox. Сохранены сетевой движок и навигация R2W. В D2W изменены оформление панели Slint, имена пакетов, приложения и службы, каталоги данных и настройки обновлений. [Палитра D2K](https://github.com/necronicle/d2k/blob/f0c91ff3c7e4d6b9d624148a6b7fc13db23116b8/internal/web/assets/panel.css) взята из ревизии под MIT. Адаптация D2W от 21.12.2026 распространяется по [AGPL-3.0-only](LICENSE). Палитра D2K © 2026 Necronicle, MIT. См. [лицензии и благодарности](THIRD_PARTY_NOTICES.md).
+D2W распространяется по [AGPL-3.0-only](LICENSE). [Палитра D2K](https://github.com/necronicle/d2k/blob/f0c91ff3c7e4d6b9d624148a6b7fc13db23116b8/internal/web/assets/panel.css) © 2026 Necronicle, MIT. Сведения об исходном коде, авторах и лицензиях компонентов собраны в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

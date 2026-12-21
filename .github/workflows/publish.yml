@@ -1,0 +1,43 @@
+name: Publish D2W 0.1.1
+on:
+  push:
+    branches: [publish/v0.1.1]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the tested Windows artifact and publish both executables
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: YOZH3G/d2w
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "$GH_REPO"
+          gh api repos/YOZH3G/d2w/actions/artifacts/17441599527/zip > windows.zip
+          echo "44dc4d11fb9c6e9a962a216c0a53c0f25d500a9d30b000c7ff7cdec9303c33a3  windows.zip" | sha256sum -c -
+          unzip -j windows.zip 'build/portable/D2W.exe' 'dist/D2W-Desktop-x64.exe'
+          sha256sum D2W.exe D2W-Desktop-x64.exe > SHA256SUMS.txt
+          cat > notes.md <<'END'
+          Неофициальная настольная реализация D2K для **Windows 11 x64**.
+
+          ### Что изменилось
+
+          - На главном экране теперь видны текущие поиски и каталог. В развёрнутом меню появились отдельные пункты «Семейства» и «Коробки».
+          - Обновлены шапка, кнопки и оформление обеих тем. В интерфейсе используются Onest и JetBrains Mono.
+          - В окне, трее, на панели задач и в установщике появился логотип D2K. В центре схемы маршрутов Telegram исправлена надпись D2W.
+
+          ### Загрузка
+
+          - **D2W.exe** — переносная версия. Сохраните её в отдельную папку и запустите без установки.
+          - **D2W-Desktop-x64.exe** — установщик приложения и службы Windows.
+          - **SHA256SUMS.txt** — контрольные суммы обоих файлов.
+
+          Для обновления переносной версии закройте D2W и замените EXE, сохранив папку `D2W.data`. Для работы драйвера WinDivert нужны права администратора. Автоматические обновления пока отключены.
+
+          [Сборка и тесты](https://github.com/YOZH3G/d2w/actions/runs/50811917658) · [Лицензии компонентов](https://github.com/YOZH3G/d2w/blob/v0.1.1/THIRD_PARTY_NOTICES.md)
+          END
+          gh release create v0.1.1 D2W.exe D2W-Desktop-x64.exe SHA256SUMS.txt --target e549ec7493abb407e8acd12db93a6a21308962bb --title 'D2W 0.1.1 — Windows 11 x64' --notes-file notes.md

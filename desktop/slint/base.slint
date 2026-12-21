@@ -1,0 +1,413 @@
+// D2W · Palette adapted from D2K (MIT), Copyright 2026 Necronicle. See THIRD_PARTY_NOTICES.md.
+import "assets/manrope-500.ttf";
+import "assets/manrope-700.ttf";
+import "assets/manrope-800.ttf";
+import "assets/unbounded-600.ttf";
+import "assets/plexmono-400.ttf";
+import "assets/plexmono-semibold-600.ttf";
+
+export struct BoxInfo {
+    id: string, title: string, code: string, signal: string, behavior: string,
+    count: string, plans: string, when: string, dates: string, tags: [string], recheck-label: string,
+}
+export struct PlanInfo {
+    id: string, protocol: string, title: string, wins: string, explanation: string,
+    proof: string, source: string, facts: string,
+}
+export struct Proof {
+    can-exclude-domain: bool,
+    index: int, rechecking: bool, address: bool, family: string, divider: string,
+    id: string, plan: string, host: string, ip: string, protocol: string, evidence: string,
+    tone: int, wins: string, when: string, note: string, details: string,
+}
+export struct Item {
+    experience-title: string, experience-subtitle: string, experience-primary: string,
+    experience-secondary: string, experience-status: string, by-recipe: bool, session-row: bool,
+    box-row: bool, family-row: bool,
+    id: string, label: string, value: string, note: string, tone: int, depth: int,
+    opened: bool, step: int, mark: int, toggle: bool, checked: bool, disabled: bool, header: bool,
+}
+export struct LiveLine {
+    data: Item, address: string, phase: string, elapsed: string, check: bool,
+}
+export struct WavePixel {x: int, y: int, bronze: bool, at: float}
+export struct Metric { label: string, value: string, tone: int, id: string }
+export global D {
+    in-out property <string> catalog-history-total;
+    in-out property <[Metric]> session-counts;
+    in-out property <[BoxInfo]> box-list;
+    in-out property <BoxInfo> box-info;
+    in-out property <[PlanInfo]> plans;
+    in-out property <[Proof]> targets;
+    in-out property <[Proof]> all-targets;
+    in-out property <[Proof]> target-lines;
+    in-out property <length> target-scroll;
+    in-out property <bool> covered-open;
+    in-out property <bool> has-covered;
+    callback filter-targets();
+    in-out property <string> inspector;
+    in-out property <string> box-query;
+    in-out property <string> box-protocol;
+    in-out property <string> exact-target;
+    in-out property <string> program-scope;
+    in-out property <string> plan-key;
+    in-out property <string> plan-filter;
+    in-out property <string> proof-key;
+    in-out property <string> target-count;
+    in-out property <bool> light;
+    in-out property <bool> compact;
+    in-out property <bool> diagram: true;
+    in-out property <bool> dirty;
+    in-out property <bool> network;
+    in-out property <string> protocol;
+    in-out property <bool> focus-query;
+    in-out property <bool> processing;
+    in-out property <bool> hero-visible: true;
+    in-out property <string> location;
+    in-out property <string> details;
+    in-out property <string> progress-label;
+    in-out property <string> graph-stats;
+    in-out property <[Item]> routes;
+    in-out property <[Item]> telegram-lanes;
+    in-out property <[Item]> telegram-dcs;
+    in-out property <[Metric]> telegram-client;
+    in-out property <string> telegram-ack;
+    in-out property <int> telegram-gates;
+    in-out property <string> telegram-caption;
+    in-out property <image> telegram-links;
+    in-out property <image> telegram-pattern;
+    in-out property <image> telegram-spot;
+    in-out property <float> telegram-drift;
+    in-out property <bool> telegram-hover;
+    in-out property <bool> telegram-paused;
+    in-out property <int> telegram-focus: -1;
+    in-out property <float> telegram-x: 50;
+    in-out property <float> telegram-y: 50;
+    in-out property <bool> telegram-compact;
+    in-out property <int> telegram-width: 960;
+    in-out property <int> telegram-height: 310;
+    in-out property <float> telegram-scale: 1;
+    in-out property <[string]> titles;
+    in-out property <int> choice;
+    in-out property <int> choice-top;
+    in-out property <int> choice-height;
+    callback popup-changed();
+    callback moving();
+    in-out property <bool> motion: true;
+    in-out property <bool> portable;
+    in-out property <bool> enabled;
+    in-out property <bool> ready;
+    in-out property <bool> busy;
+    in-out property <bool> frozen;
+    in-out property <bool> collecting;
+    in-out property <bool> telegram;
+    in-out property <bool> cf;
+    in-out property <bool> exclusions-available;
+    in-out property <bool> exclusions-open;
+    in-out property <string> rule-address;
+    in-out property <string> rule-comment;
+    in-out property <bool> file-pending;
+    in-out property <int> live-stage;
+    in-out property <[string]> live-tabs;
+    in-out property <[LiveLine]> live-lines;
+    in-out property <bool> live-first;
+    in-out property <bool> live-last;
+    in-out property <string> live-range;
+    in-out property <string> live-info;
+    in-out property <int> live-revision;
+    in-out property <int> live-open-index: -1;
+    in-out property <string> update-notes;
+    in-out property <bool> update-busy;
+    in-out property <string> update-version;
+    in-out property <string> update-hash;
+    in-out property <string> update-checked;
+    in-out property <bool> update-error;
+    in-out property <bool> exclusions-dirty;
+    in-out property <bool> exclusions-loading;
+    in-out property <string> exclusions-text;
+    in-out property <string> exclusions-message;
+    in-out property <bool> exclusions-invalid;
+    in-out property <bool> geneva-available;
+    in-out property <bool> geneva-open;
+    in-out property <bool> geneva-loading;
+    in-out property <bool> geneva-conflict;
+    in-out property <string> geneva-saved;
+    in-out property <string> geneva-text;
+    in-out property <string> geneva-error;
+    in-out property <string> geneva-notice;
+    out property <bool> geneva-dirty: geneva-text != geneva-saved;
+    in-out property <bool> worker-edit;
+    in-out property <string> proxy-hosts;
+    in-out property <string> proxy-error;
+    in-out property <int> proxy-mode;
+    in-out property <bool> worker-ready;
+    in-out property <bool> worker-focus;
+    in-out property <int> worker-start;
+    in-out property <int> worker-end;
+    in-out property <string> worker-error;
+    in-out property <bool> no-tcp;
+    in-out property <string> worker-hosts;
+    in-out property <bool> meta;
+    in-out property <bool> stale;
+    in-out property <int> page;
+    in-out property <int> filter;
+    in-out property <int> cpu-range;
+    in-out property <int> graph-range;
+    in-out property <int> graph-source;
+    in-out property <int> graph-mode;
+    in-out property <string> query;
+    in-out property <string> title;
+    in-out property <string> headline;
+    in-out property <string> emphasis;
+    in-out property <bool> failed;
+    in-out property <string> status;
+    in-out property <string> subtitle;
+    in-out property <string> version;
+    in-out property <string> toggle;
+    in-out property <string> toast;
+    in-out property <string> update;
+    in-out property <string> voice;
+    in-out property <string> voice-note;
+    in-out property <string> tg;
+    in-out property <string> tg-note;
+    in-out property <bool> tg-details;
+    in-out property <[Metric]> tg-clients;
+    in-out property <string> meta-label;
+    in-out property <string> cpu;
+    in-out property <string> ram;
+    in-out property <string> cpu-gui;
+    in-out property <string> cpu-engine;
+    in-out property <string> ram-gui;
+    in-out property <string> ram-engine;
+    in-out property <float> load;
+    in-out property <bool> cpu-folded;
+    in-out property <bool> ram-folded;
+    in-out property <bool> resources-mobile;
+    in-out property <bool> cpu-mobile-folded;
+    in-out property <bool> ram-mobile-folded: true;
+    out property <bool> active-cpu-folded: self.resources-mobile ? self.cpu-mobile-folded : self.cpu-folded;
+    out property <bool> active-ram-folded: self.resources-mobile ? self.ram-mobile-folded : self.ram-folded;
+    in-out property <float> cpu-engine-load;
+    in-out property <float> cpu-gui-load;
+    in-out property <float> ram-share: -1;
+    in-out property <float> ram-engine-kib;
+    in-out property <float> ram-gui-kib;
+    in-out property <int> ram-hover;
+    in-out property <int> slot-count;
+    in-out property <float> capacity;
+    in-out property <string> slots;
+    in-out property <string> graph-caption;
+    in-out property <string> plot-caption;
+    in-out property <string> dialog;
+    in-out property <string> dialog-note;
+    in-out property <string> confirm;
+    in-out property <bool> palette;
+    in-out property <string> search;
+    in-out property <[Item]> commands;
+    in-out property <[Item]> rows;
+    in-out property <[Item]> latest;
+    in-out property <[Item]> services;
+    in-out property <[Item]> dc;
+    in-out property <[Metric]> counts;
+    in-out property <[Metric]> summary;
+    in-out property <[Metric]> counters;
+    in-out property <[string]> filters;
+    in-out property <[string]> badges;
+    pure callback wave-raster(float, float, float, float, float, bool) -> image;
+    callback wave-pointer(float, float, bool);
+    callback wave-fade(bool);
+    in-out property <bool> wave-paused;
+    in-out property <bool> wave-hover;
+    in-out property <[WavePixel]> wave-trail;
+    in-out property <float> wave-now;
+    in-out property <float> swell;
+    in-out property <float> drift;
+    in-out property <int> brand-step;
+    in-out property <int> chart-serial;
+    in-out property <int> history-serial;
+    in-out property <string> chart-ceiling;
+    pure callback chart(int, int, bool, int) -> image;
+    pure callback history(int, int, bool, int) -> image;
+    in-out property <image> globe;
+    callback action(string);
+    callback cursor(float, bool);
+    callback navigate(int);
+    callback filter-changed();
+    callback find();
+    callback dismiss();
+    callback apply();
+    out property <color> bg: light ? #f6f3eb : #171914;
+    out property <color> bg-deep: light ? #eae5d8 : #22251e;
+    out property <color> surface: light ? #fffdf6 : #1d201a;
+    out property <color> raised: light ? #eae5d8 : #26241f;
+    out property <color> deep: light ? #f6f3eb : #171914;
+    out property <color> overlay: light ? #fffdf6 : #22251e;
+    out property <color> rail: light ? #eae5d8 : #1d201a;
+    out property <color> line: light ? #cdc6b5 : #414437;
+    out property <color> line-strong: light ? #17160f : #eeeae0;
+    out property <color> hover: light ? #ddd7c8 : #31342b;
+    out property <color> ink: light ? #17160f : #eeeae0;
+    out property <color> sub: light ? #57534a : #b0aa9c;
+    out property <color> dim: light ? #6f6a5f : #a49f92;
+    out property <color> acc: light ? #b8360a : #ff8a5c;
+    out property <color> amber: light ? #8d350e : #ff8a5c;
+    out property <color> warn: light ? #8d5a06 : #e2a948;
+    out property <color> focus: light ? #1f48d6 : #8aa4ff;
+    out property <color> sky: light ? #345b86 : #9bbce5;
+    out property <color> acc-wash: light ? #f8d9c9 : #3a1d11;
+    out property <color> acc-line: light ? #e8470f : #ff6a33;
+    out property <color> bronze-wash: light ? #f1e3bf : #30281b;
+    out property <color> bronze-line: light ? #c3a170 : #8a7752;
+    out property <color> ok: light ? #1d6b47 : #5cc493;
+    out property <color> bad: light ? #b02a17 : #f07a63;
+    out property <color> info: light ? #345b86 : #9bbce5;
+    out property <color> bronze: light ? #b8360a : #ff6a33;
+    out property <color> on-bronze: light ? #ffffff : #171914;
+    out property <duration> fast: motion ? 145ms : 0ms;
+    public pure function tone(i: int) -> color {
+        return i == 1 ? acc : i == 2 ? amber : i == 3 ? ok : i == 4 ? bad : i == 5 ? info : ink;
+    }
+}
+
+export component Label inherits Text {
+    font-family: "R2W Sans"; font-weight: 500; font-size: 14px;
+    color: D.ink; overflow: elide; vertical-alignment: center;
+}
+export component Heading inherits Label { font-weight: 800; font-size: 17px; }
+export component Mono inherits Label { font-family: "R2W Mono"; font-weight: 400; font-size: 12px; color: D.dim; }
+export component Glyph inherits Image {
+    in property <color> ink: D.acc;
+    width: 20px; height: 20px; colorize: ink; image-fit: contain;
+}
+export component Card inherits Rectangle {
+    border-width: 1px; border-radius: 4px; border-color: D.line; background: D.surface;
+    animate background, border-color { duration: D.fast; }
+}
+export component Btn inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    in property <bool> primary;
+    in property <bool> danger;
+    in property <bool> enabled: true;
+    in property <bool> flat;
+    in property <image> glyph;
+    in property <bool> has-icon: glyph.width > 0;
+    in property <length> size: 13px;
+    callback clicked;
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default => { if (root.enabled) {root.clicked();} }
+    preferred-width: max(34px, t.preferred-width + 24px + (has-icon && text != "" ? 23px : 0px));
+    preferred-height: 36px;
+    opacity: enabled ? 1 : 0.45;
+    background: primary ? (touch.has-hover ? D.amber : D.bronze) :
+        danger ? D.bad.transparentize(touch.has-hover ? 0.82 : 0.91) :
+        selected ? D.acc-wash : touch.has-hover ? D.hover : flat ? transparent : D.raised;
+    border-radius: 3px; border-width: 1px;
+    border-color: primary ? transparent : danger ? D.bad.transparentize(touch.has-hover ? 0.50 : 0.68) :
+        selected ? D.acc-line : touch.has-hover ? D.line-strong : flat ? transparent : D.line;
+    animate background, border-color { duration: D.fast; easing: ease-out; }
+    if root.has-icon: Glyph {
+        source: root.glyph; width: 17px; height: 17px;
+        x: root.text == "" ? (parent.width - self.width)/2 : 10px;
+        ink: t.color;
+    }
+    t := Label {
+        x: root.has-icon && root.text != "" ? 23px : 0px;
+        y: touch.pressed ? 1px : 0px;
+        width: parent.width - self.x; height: parent.height;
+        horizontal-alignment: center; text: root.text; font-size: root.size; font-weight: 700;
+        color: root.primary ? D.on-bronze : root.danger ? D.bad : root.selected ? D.acc : D.ink;
+    }
+    touch := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+export component Switch inherits Rectangle {
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback clicked;
+    width: 40px; height: 23px; border-radius: 12px; border-width: 1px;
+    border-color: checked ? D.acc : D.line; background: checked ? D.acc.transparentize(0.72) : D.deep;
+    animate background, border-color { duration: D.fast; }
+    opacity: enabled ? 1 : 0.45;
+    Rectangle {
+        width: 16px; height: 16px; border-radius: 8px;
+        x: root.checked ? 20px : 4px; background: root.checked ? D.acc : D.dim;
+        animate x, background { duration: D.fast; easing: cubic-bezier(0.2,0.7,0.3,1); }
+    }
+    TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+export component Field inherits Rectangle {
+    in property <bool> editable: true;
+    in property <bool> invalid;
+    public function highlight(start: int, end: int) {
+        edit.focus();
+        edit.set-selection-offsets(start, end);
+    }
+    in-out property <string> value <=> edit.text;
+    in property <string> hint;
+    in property <length> inset;
+    in property <bool> search-icon: true;
+    callback edited;
+    callback submit;
+    forward-focus: edit;
+    background: D.deep; border-color: invalid ? D.bad : edit.has-focus ? D.focus : D.line; border-width: 1px; border-radius: 8px;
+    preferred-height: 38px; min-width: 94px; horizontal-stretch: 1;
+    if root.search-icon: Glyph { source: @image-url("assets/search.svg"); x: 11px; width: 16px; height: 16px; ink: D.dim; }
+    if root.value == "": Label { x: root.search-icon ? 36px : 12px; width: parent.width - 44px; text: root.hint; color: D.dim; font-size: 13px; }
+    edit := TextInput {
+        read-only: !root.editable;
+        x: root.search-icon ? 36px : 12px; width: parent.width - self.x - 8px - root.inset; height: 100%; color: D.ink; font-family: "R2W Sans";
+        font-size: 14px; single-line: true; vertical-alignment: center; selection-background-color: D.acc;
+        selection-foreground-color: D.bg;
+        edited => {root.edited();} accepted => {root.submit();}
+    }
+}
+export component Line inherits Rectangle {
+    in property <Item> data;
+    in property <bool> compact;
+    callback clicked;
+    private property <bool> product: D.page == 5 && data.toggle;
+    private property <length> indent: 15px + data.depth * 15px + (product ? 38px : 0px);
+    if root.product && root.data.mark < 6: Image {
+        x: 14px; width: 26px; height: 26px; source: @image-url("assets/meta-marks.png");
+        source-clip-x: root.data.mark * 64; source-clip-y: 0; source-clip-width: 64; source-clip-height: 64;
+    }
+    if root.product && root.data.mark == 6: Glyph {x: 17px; source: @image-url("assets/datapath.svg");}
+    height: data.header ? 50px : data.note != "" && !compact ? 67px : 44px;
+    background: area.has-hover && data.id != "" ? D.hover : data.header ? D.deep : D.surface;
+    animate background { duration: D.fast; }
+    border-radius: 8px;
+    Rectangle { height: 1px; y: parent.height - 1px; x: 12px; width: parent.width - 24px; background: D.line; }
+    if root.data.depth > 0: Rectangle { x: root.indent - 9px; y: 0px; width: 1px; height: 100%; background: D.line; }
+    Label {
+        x: root.indent;
+        y: detail.visible ? 10px : 0px; height: detail.visible ? 23px : parent.height;
+        width: root.width - self.x - result.width - 20px - (root.data.toggle ? 60px : 0px);
+        font-weight: root.data.header ? 800 : 700; font-size: root.data.header ? 16px : 14px;
+        text: root.data.label; color: root.data.header ? D.ink : D.sub;
+    }
+    detail := Label {
+        visible: root.data.note != "" && !root.compact; font-size: 12px; color: D.dim;
+        text: root.data.note; x: root.indent; y: 33px; height: 23px;
+        width: root.width - self.x - (root.data.toggle ? 67px : 16px);
+    }
+    result := Label {
+        x: root.width - self.width - (root.data.toggle ? 66px : 15px);
+        width: min(root.width * 0.55, self.preferred-width + 4px);
+        y: detail.visible ? 10px : 0px; height: detail.visible ? 23px : parent.height;
+        text: root.data.value; font-size: 13px; font-weight: 700; horizontal-alignment: right;
+        color: D.tone(root.data.tone);
+    }
+    if root.data.step > 0: HorizontalLayout {
+        x: root.indent; y: parent.height - 6px; height: 2px; width: parent.width - self.x - 16px; spacing: 4px;
+        for i in 4: Rectangle {
+            background: i < root.data.step ? D.tone(root.data.tone) : D.line;
+            animate background {duration: D.fast;}
+        }
+    }
+    area := TouchArea { enabled: root.data.id != "" && !root.data.disabled; mouse-cursor: pointer; clicked => {root.clicked();} }
+    if root.data.toggle: Switch {
+        x: parent.width - 55px; checked: root.data.checked; enabled: !root.data.disabled;
+        clicked => {root.clicked();}
+    }
+}

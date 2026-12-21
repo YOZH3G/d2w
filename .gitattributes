@@ -1,0 +1,16 @@
+# Linguist учитывает языки приложения и его интерфейса.
+# Сайт загрузки, CI, упаковка и тесты не входят в R2W.
+# Сохраняем подсветку синтаксиса и обычное отображение изменений.
+website/** linguist-detectable=false
+scripts/** linguist-detectable=false
+qa/** linguist-detectable=false
+tests/** linguist-detectable=false
+engine/tests/** linguist-detectable=false
+packaging/** linguist-detectable=false
+.github/** linguist-detectable=false
+.changes/** linguist-detectable=false
+docs/** linguist-documentation
+desktop/slint/assets/** linguist-vendored
+# Сохраняем исходные переводы строк и пробелы в лицензиях из R2O.
+desktop/slint/assets/OFL-*.txt -text -whitespace
+desktop/slint/*.slint linguist-detectable

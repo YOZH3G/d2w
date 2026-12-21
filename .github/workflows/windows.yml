@@ -1,0 +1,26 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup default stable-x86_64-pc-windows-msvc
+      - run: cargo test --release --locked --target x86_64-pc-windows-msvc -p d2w-engine -p d2w-desktop
+      - shell: pwsh
+        run: ./packaging/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: D2W-Windows-x64
+          if-no-files-found: error
+          path: |
+            build/portable/D2W.exe
+            dist/D2W-Desktop-x64.exe

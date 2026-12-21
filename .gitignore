@@ -1,0 +1,6 @@
+/target/
+/dist/
+/build/
+*.pdb
+*.local
+/desktop/gen/
